@@ -1,0 +1,517 @@
+{
+  "name": "Flujo padre nasa",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        112,
+        48
+      ],
+      "id": "6d33e572-12f8-46d0-9175-6d6e7ad3acc7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "command": "python C:\\n8n\\robot.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        320,
+        48
+      ],
+      "id": "fe13d4cc-f789-435e-850f-1e95438a4391",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Filtramos solo filas que tengan un NASA_ID válido y tomamos los primeros 5\nconst validos = items\n  .filter(item => item.json.NASA_ID && String(item.json.NASA_ID).trim() !== \"\")\n  .slice(0, 1);\n\nif (validos.length === 0) {\n  throw new Error(\"No se encontraron registros con NASA_ID en el archivo CSV.\");\n}\n\nreturn validos.map((item, idx) => {\n  const d = item.json;\n  return {\n    json: {\n      ID: d.ID ? Number(d.ID) : idx + 1,\n      Titulo: d.Titulo ? String(d.Titulo).trim() : \"Sin título\",\n      NASA_ID: String(d.NASA_ID).trim(),\n      Fecha_Creacion: d.Fecha_Creacion ? String(d.Fecha_Creacion).trim() : \"N/A\",\n      Centro: d.Centro ? String(d.Centro).trim() : \"NASA\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        48
+      ],
+      "id": "153a6acb-b5ba-4b3c-add4-fccff9141689",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "=data",
+        "options": {
+          "delimiter": ","
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        48
+      ],
+      "id": "b907236e-c27d-4a57-abdc-c65ca61d5321",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:\\n8n\\datos_nasa.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        48
+      ],
+      "id": "ca8f9a83-34ae-44a4-be56-c3d5d538e828",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "datos_pagina_mantis",
+          "mode": "list",
+          "cachedResultName": "datos_pagina_mantis"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_csv": "={{ $json.ID }}",
+            "contenido": "={{ $json.NASA_ID }} {{ $json.Titulo }} {{ $json.Centro }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_registro",
+              "displayName": "id_registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "id_csv",
+              "displayName": "id_csv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_extraccion",
+              "displayName": "fecha_extraccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1152,
+        144
+      ],
+      "id": "5150d2c7-5473-4f4c-ab04-beb047841333",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "nBdYrW7F7uu7XaDC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "i506mQiRohxtGLJm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/i506mQiRohxtGLJm",
+          "cachedResultName": "Subproceso imagenes nasa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        144
+      ],
+      "id": "50cc8d09-abc0-4215-a1c9-2023f00f9e19",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "clashHandling": {
+            "values": {
+              "resolveClash": "preferInput1"
+            }
+          },
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1520,
+        -96
+      ],
+      "id": "1ca845cd-5d9a-441f-aee5-4b4c1d19aa47",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst fechaHoy = new Date().toISOString().split(\"T\")[0];\n\nreturn items.map((item, idx) => {\n  const d = item.json;\n  const nasaId = d.NASA_ID ? String(d.NASA_ID).trim() : \"N/A\";\n  const urlExterna = d.URL_Referencia_Externa ? String(d.URL_Referencia_Externa).trim() : \"Sin URL\";\n  const rutaLocal = d.Ruta_Imagen_Descargada ? String(d.Ruta_Imagen_Descargada).trim() : \"No descargada\";\n\n  return {\n    json: {\n      ID_Registro: idx + 1,\n      Fecha_Reporte: fechaHoy,\n      NASA_ID: nasaId,\n      Titulo_Mantis: d.Titulo ? String(d.Titulo).trim() : \"Sin título\",\n      Fecha_Creacion_NASA: d.Fecha_Creacion ? String(d.Fecha_Creacion).trim() : \"N/A\",\n      Centro_NASA: d.Centro ? String(d.Centro).trim() : \"NASA\",\n      \"Referencia Externa - Titulo Imagen\": d.Titulo_Imagen_NASA ? String(d.Titulo_Imagen_NASA).trim() : \"Sin título\",\n      \"Referencia Externa - URL\": urlExterna,\n      \"Referencia Externa - Archivo Descargado\": rutaLocal,\n      Estado_Validacion: (nasaId !== \"N/A\" && urlExterna !== \"Sin URL\") ? \"VALIDADO_OK\" : \"CON_OBSERVACIONES\"\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        -96
+      ],
+      "id": "430615f4-d424-4b39-bba7-5df83ea99e83",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "reporte_consolidado_nasa",
+          "mode": "list",
+          "cachedResultName": "reporte_consolidado_nasa"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nasa_id": "={{ $json.NASA_ID }}",
+            "titulo_mantis": "={{ $json.Titulo_Mantis }}",
+            "fecha_creacion_nasa": "={{ $json.Fecha_Creacion_NASA }}",
+            "centro_nasa": "={{ $json.Centro_NASA }}",
+            "titulo_imagen_nasa": "={{ $json['Referencia Externa - Titulo Imagen'] }}",
+            "url_referencia_externa": "={{ $json['Referencia Externa - URL'] }}",
+            "ruta_imagen_descargada": "={{ $json['Referencia Externa - Archivo Descargado'] }}",
+            "estado_validacion": "={{ $json.Estado_Validacion }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_consolidado",
+              "displayName": "id_consolidado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_reporte",
+              "displayName": "fecha_reporte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nasa_id",
+              "displayName": "nasa_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "titulo_mantis",
+              "displayName": "titulo_mantis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_creacion_nasa",
+              "displayName": "fecha_creacion_nasa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "centro_nasa",
+              "displayName": "centro_nasa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "titulo_imagen_nasa",
+              "displayName": "titulo_imagen_nasa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url_referencia_externa",
+              "displayName": "url_referencia_externa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ruta_imagen_descargada",
+              "displayName": "ruta_imagen_descargada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado_validacion",
+              "displayName": "estado_validacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creado_en",
+              "displayName": "creado_en",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1936,
+        -96
+      ],
+      "id": "5db0f478-40a6-4272-9029-25b0f27afeac",
+      "name": "Insert rows in a table1",
+      "credentials": {
+        "postgres": {
+          "id": "nBdYrW7F7uu7XaDC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "python C:\\n8n\\robot_powerbi.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        -96
+      ],
+      "id": "58c3daa0-c9de-41a1-a5cf-f3f0d71fe899",
+      "name": "Execute Command1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table1": {
+      "main": [
+        [
+          {
+            "node": "Execute Command1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "652d6e21-4362-42ad-a957-b1e5b647c9b1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cd4841caac5945674f68d0a4344e13ee155381fb0d9f75ecce26098bc5c98fc5"
+  },
+  "nodeGroups": [],
+  "id": "G5TFPPopX7YKiBvl",
+  "tags": []
+}

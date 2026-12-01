@@ -1,0 +1,278 @@
+{
+  "name": "Subproceso imagenes nasa",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        272,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "command": "python C:\\n8n\\bot_imagenes_nasa.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        480,
+        336
+      ],
+      "id": "beafeb42-4f60-4d7b-ba12-1186d400253f",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:\\n8n\\datos_imagenes_nasa.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        336
+      ],
+      "id": "3ef986c7-bec5-45c0-969e-0159cbeaf89a",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ","
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        336
+      ],
+      "id": "97e8f964-06a2-42af-bd35-7a554ca47297",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map((item, idx) => {\n  const d = item.json;\n  return {\n    json: {\n      ref_id_csv: idx + 1,\n      NASA_ID: d.NASA_ID ? String(d.NASA_ID).trim() : \"N/A\",\n      Titulo_Imagen_NASA: d.Titulo_Imagen_NASA ? String(d.Titulo_Imagen_NASA).trim() : \"Imagen Oficial NASA\",\n      URL_Referencia_Externa: d.URL_Referencia_Externa ? String(d.URL_Referencia_Externa).trim() : \"Sin URL\",\n      Ruta_Imagen_Descargada: d.Ruta_Imagen_Descargada ? String(d.Ruta_Imagen_Descargada).trim() : \"No descargada\"\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        336
+      ],
+      "id": "b8378f14-eb40-488e-857f-fb80fea6115e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "referencia_imagenes_nasa",
+          "mode": "list",
+          "cachedResultName": "referencia_imagenes_nasa"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ref_id_csv": "={{ $json.ref_id_csv }}",
+            "nasa_id": "={{ $json.NASA_ID }}",
+            "titulo_imagen_nasa": "={{ $json.Titulo_Imagen_NASA }}",
+            "url_referencia_externa": "={{ $json.URL_Referencia_Externa }}",
+            "ruta_imagen_descargada": "={{ $json.Ruta_Imagen_Descargada }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_referencia",
+              "displayName": "id_referencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ref_id_csv",
+              "displayName": "ref_id_csv",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nasa_id",
+              "displayName": "nasa_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "titulo_imagen_nasa",
+              "displayName": "titulo_imagen_nasa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url_referencia_externa",
+              "displayName": "url_referencia_externa",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ruta_imagen_descargada",
+              "displayName": "ruta_imagen_descargada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_extraccion",
+              "displayName": "fecha_extraccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1360,
+        336
+      ],
+      "id": "8aa9af68-b2e3-49f5-8fa8-d0046177fcb3",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "nBdYrW7F7uu7XaDC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const d = item.json;\n  return {\n    json: {\n      NASA_ID: d.nasa_id ? d.nasa_id : (d.NASA_ID ? d.NASA_ID : \"N/A\"),\n      Titulo_Imagen_NASA: d.titulo_imagen_nasa ? d.titulo_imagen_nasa : (d.Titulo_Imagen_NASA ? d.Titulo_Imagen_NASA : \"Imagen Oficial NASA\"),\n      URL_Referencia_Externa: d.url_referencia_externa ? d.url_referencia_externa : (d.URL_Referencia_Externa ? d.URL_Referencia_Externa : \"Sin URL\"),\n      Ruta_Imagen_Descargada: d.ruta_imagen_descargada ? d.ruta_imagen_descargada : (d.Ruta_Imagen_Descargada ? d.Ruta_Imagen_Descargada : \"No descargada\")\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        336
+      ],
+      "id": "04457ad0-4c9f-4dfe-ae6b-54c5dd41464f",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "781956e9-bb9a-4e9b-96c8-6c733698bcc5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cd4841caac5945674f68d0a4344e13ee155381fb0d9f75ecce26098bc5c98fc5"
+  },
+  "nodeGroups": [],
+  "id": "i506mQiRohxtGLJm",
+  "tags": []
+}
